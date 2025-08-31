@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hospital {
+  id           Int           @id @default(autoincrement())
+  name         String
+  address      String
+  workers      Worker[]
+  patients     Patient[]
+  appointments Appointment[]
+}
+
+model Worker {
+  id           Int           @id @default(autoincrement())
+  name         String
+  role         WorkerRole    @default(STAFF)
+  hospital     Hospital      @relation(fields: [hospitalId], references: [id])
+  hospitalId   Int
+  appointments Appointment[] @relation("DoctorAppointments")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  name         String
+  hospital     Hospital      @relation(fields: [hospitalId], references: [id])
+  hospitalId   Int
+  appointments Appointment[] @relation("PatientAppointments")
+}
+
+model Appointment {
+  id         Int                @id @default(autoincrement())
+  time       DateTime
+  doctor     Worker             @relation("DoctorAppointments", fields: [doctorId], references: [id])
+  doctorId   Int
+  patient    Patient            @relation("PatientAppointments", fields: [patientId], references: [id])
+  patientId  Int
+  hospital   Hospital           @relation(fields: [hospitalId], references: [id])
+  hospitalId Int
+  status     AppointmentStatus  @default(SCHEDULED)
+}
+
+enum WorkerRole {
+  DOCTOR
+  GUARD
+  STAFF
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+
